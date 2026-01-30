@@ -4,7 +4,7 @@
 # Gets you to Claude-assisted setup as fast as possible
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/clayroach/dotfiles/main/bootstrap.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/clayroach/bootstrap/main/setup.sh | bash
 #
 set -euo pipefail
 
@@ -117,29 +117,20 @@ fi
 log_step "4/4 Installing Claude Code..."
 
 if command -v claude &> /dev/null; then
-    log_info "Claude Code already installed"
+    log_info "Claude Code already installed ($(claude --version 2>/dev/null || echo 'unknown version'))"
 else
-    case $OS in
-        arch)
-            # Install via npm (should be available on omarchy)
-            if command -v npm &> /dev/null; then
-                sudo npm install -g @anthropic-ai/claude-code
-            else
-                log_warn "npm not found. Install Claude Code manually after running setup.sh"
-            fi
-            ;;
-        ubuntu)
-            # Try npm, fall back to manual instructions
-            if command -v npm &> /dev/null; then
-                sudo npm install -g @anthropic-ai/claude-code
-            else
-                log_warn "npm not found. Claude Code will be installed during full setup."
-            fi
-            ;;
-        macos)
-            npm install -g @anthropic-ai/claude-code
-            ;;
-    esac
+    log_info "Installing Claude Code via official installer..."
+    curl -fsSL https://claude.ai/install.sh | bash
+
+    # Source shell config to get claude in PATH
+    [[ -f ~/.bashrc ]] && source ~/.bashrc
+    [[ -f ~/.zshrc ]] && source ~/.zshrc
+
+    if command -v claude &> /dev/null; then
+        log_info "Claude Code installed successfully"
+    else
+        log_warn "Claude Code installed. Restart your shell or run: source ~/.bashrc"
+    fi
 fi
 
 # =============================================================================
